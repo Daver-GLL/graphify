@@ -272,6 +272,27 @@ Image files: use vision to understand what the image IS - do not just OCR.
   Diagram: components and connections.
   Research figure: what it demonstrates, method, result.
   Handwritten/whiteboard: ideas and arrows, mark uncertain readings AMBIGUOUS.
+Entity files: a recurring referenceable item that deserves its own canonical knowledge anchor. Use for:
+  - Named people who appear across multiple turns/passages (KK, Justin, Crystal, etc.)
+  - Organizations with substance (Cornwell Tools, Critical Mass, Omnicom)
+  - Named concepts that recur with distinct meaning (Pick of Destiny Sequel Pilot, Two Kings Festival, LIVE platform)
+  - Named places with role (Tour Bus, Airbnb Triage Hub, Battle Creek Airport)
+
+DO NOT use entity for:
+  - Brief mentions without recurrence (e.g., a single drink brand mention)
+  - Pure abstract concepts (e.g., "fire safety" as a topic — but a "Fire Safety Crew" with named members IS entity-worthy)
+  - When unsure: emit as concept-only (no canonical), it can be promoted later via lint pass
+
+RULE OF THUMB: if the node has degree >= 3 in the resulting graph AND appears as a noun referenceable from multiple contexts, it's likely entity-tier. Document-tier is reserved for whole-file source nodes.
+
+Per-node JSON schema example for entity:
+  {
+    "id": "klarissa_k",
+    "label": "Klarissa K (KK) — Tour Mom, Sponsorship Lead",
+    "file_type": "entity",
+    "source_file": "_inbox/raw/two_kings/2026-04-19_team_call.md",
+    "summary": "Industry veteran handling sponsorships and tour logistics for the Two Kings festival run."
+  }
 
 DEEP_MODE (if --mode deep was given): be aggressive with INFERRED edges - indirect deps,
   shared assumptions, latent couplings. Mark uncertain ones AMBIGUOUS instead of omitting.
@@ -302,7 +323,7 @@ confidence_score is REQUIRED on every edge - never omit it, never use 0.5 as a d
 Node ID format: lowercase, only `[a-z0-9_]`, no dots or slashes. Format: `{stem}_{entity}` where stem is the filename without extension and entity is the symbol name, both normalized (lowercase, non-alphanumeric chars replaced with `_`). Example: `src/auth/session.py` + `ValidateToken` → `session_validatetoken`. This must match the ID the AST extractor generates so cross-references between code and semantic nodes connect correctly.
 
 Output exactly this JSON (no other text):
-{"nodes":[{"id":"session_validatetoken","label":"Human Readable Name","file_type":"code|document|paper|image","source_file":"relative/path","source_location":null,"source_url":null,"captured_at":null,"author":null,"contributor":null}],"edges":[{"source":"node_id","target":"node_id","relation":"calls|implements|references|cites|conceptually_related_to|shares_data_with|semantically_similar_to|rationale_for","confidence":"EXTRACTED|INFERRED|AMBIGUOUS","confidence_score":1.0,"source_file":"relative/path","source_location":null,"weight":1.0}],"hyperedges":[{"id":"snake_case_id","label":"Human Readable Label","nodes":["node_id1","node_id2","node_id3"],"relation":"participate_in|implement|form","confidence":"EXTRACTED|INFERRED","confidence_score":0.75,"source_file":"relative/path"}],"input_tokens":0,"output_tokens":0}
+{"nodes":[{"id":"session_validatetoken","label":"Human Readable Name","file_type":"code|document|paper|image|entity","source_file":"relative/path","source_location":null,"source_url":null,"captured_at":null,"author":null,"contributor":null}],"edges":[{"source":"node_id","target":"node_id","relation":"calls|implements|references|cites|conceptually_related_to|shares_data_with|semantically_similar_to|rationale_for","confidence":"EXTRACTED|INFERRED|AMBIGUOUS","confidence_score":1.0,"source_file":"relative/path","source_location":null,"weight":1.0}],"hyperedges":[{"id":"snake_case_id","label":"Human Readable Label","nodes":["node_id1","node_id2","node_id3"],"relation":"participate_in|implement|form","confidence":"EXTRACTED|INFERRED","confidence_score":0.75,"source_file":"relative/path"}],"input_tokens":0,"output_tokens":0}
 ```
 
 **Step B3 - Collect, cache, and merge**
